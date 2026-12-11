@@ -1,0 +1,60 @@
+name: Workflow Lint
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '**/*.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        run: |
+          ACTIONLINT_VERSION="1.7.12"
+          ACTIONLINT_SHA256="8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+          ARCHIVE="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${ARCHIVE}" -o "${ARCHIVE}"
+          echo "${ACTIONLINT_SHA256}  ${ARCHIVE}" | sha256sum -c -
+          tar -xzf "${ARCHIVE}" actionlint
+          sudo install -m 0755 actionlint /usr/local/bin/actionlint
+          rm -f "${ARCHIVE}" actionlint
+      - name: Run actionlint
+        run: actionlint
+      - name: Run shellcheck on repository scripts
+        run: |
+          mapfile -t scripts < <(find . -name '*.sh' -not -path './.git/*' -not -path './vendor/*' -not -path './examples/*' -not -path '*/testdata/*')
+          if [ "${#scripts[@]}" -gt 0 ]; then
+            shellcheck --severity=error "${scripts[@]}"
+          fi
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          online-audits: false
+          persona: regular
+          advanced-security: false
+          annotations: true
+          # TODO: include ci-changie.yml, issue-comment-triage.yml, and lock.yml once hardened upstream in hashicorp/terraform-devex-repos
+          inputs: |
+            .github/workflows/build.yml
+            .github/workflows/compliance.yml
+            .github/workflows/issue-opened.yml
+           
+            .github/workflows/test.yml
+            .github/workflows/workflow-lint.yml
