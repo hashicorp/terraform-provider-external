@@ -55,6 +55,6 @@ jobs:
             .github/workflows/build.yml
             .github/workflows/compliance.yml
             .github/workflows/issue-opened.yml
-            .github/workflows/pull-request.yml
+           
             .github/workflows/test.yml
             .github/workflows/workflow-lint.yml
