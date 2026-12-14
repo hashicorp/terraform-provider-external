@@ -50,9 +50,11 @@ jobs:
           persona: regular
           advanced-security: false
           annotations: true
-          # TODO: include ci-changie.yml, issue-comment-triage.yml, and lock.yml once hardened upstream in hashicorp/terraform-devex-repos
           inputs: |
             .github/workflows/build.yml
+            .github/workflows/ci-changie.yml
             .github/workflows/compliance.yml
+            .github/workflows/issue-comment-triage.yml
+            .github/workflows/lock.yml
             .github/workflows/test.yml
             .github/workflows/workflow-lint.yml
